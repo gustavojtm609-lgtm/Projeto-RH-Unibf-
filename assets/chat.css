@@ -1,0 +1,34 @@
+[hidden] { display: none !important; }
+
+.main { position: relative; }
+.conversation { flex: 1 0 auto; width: 100%; max-width: 888px; margin: 0 auto; padding: 28px 32px; }
+.messages { display: flex; flex-direction: column; gap: 20px; }
+.message { max-width: 90%; padding: 16px 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow-wrap: anywhere; }
+.message--user { align-self: flex-end; background: var(--blue-soft); border-color: #20547a; }
+.message--assistant { align-self: flex-start; }
+.message-author { display: block; margin-bottom: 8px; color: var(--accent); font-size: .8125rem; font-weight: 600; }
+.message-text { margin: 0; white-space: pre-wrap; line-height: 1.7; }
+.reply-status { margin: 20px 0 0; color: var(--muted); font-size: .875rem; }
+.conversation-entry { position: sticky; bottom: 0; margin-top: auto; background: var(--background); }
+.request-error { margin-top: 14px; padding: 12px; border: 1px solid #9f6262; border-radius: 8px; color: #ffd6d6; }
+.error-message { margin: 0; line-height: 1.5; font-size: .875rem; }
+.retry-button { margin-top: 10px; padding: 7px 12px; border: 1px solid #9f6262; border-radius: 6px; color: var(--ink); background: var(--surface-raised); }
+button:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+.message-input[readonly] { opacity: .7; }
+.options { position: relative; }
+.options-toggle { display: grid; }
+.options-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; width: 200px; padding: 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); box-shadow: 0 8px 24px #00000055; }
+.options-panel button { display: block; width: 100%; padding: 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); text-align: left; }
+.options-panel button:hover { background: var(--blue-soft); }
+
+@media (min-width: 1600px) {
+  .conversation { max-width: 948px; }
+}
+@media (max-width: 780px) {
+  .conversation { max-width: 788px; padding: 24px 28px; }
+}
+@media (max-width: 480px) {
+  .conversation { padding: 20px 16px; }
+  .message { max-width: 96%; padding: 13px 15px; }
+  .mobile-brand-logo { width: 75px; }
+}

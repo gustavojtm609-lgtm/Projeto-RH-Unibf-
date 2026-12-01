@@ -204,9 +204,10 @@
       .topic-card:hover { transform: none; }
     }
   </style>
+  <link rel="stylesheet" href="assets/chat.css">
+  <script src="assets/chat.js" defer></script>
 </head>
 <body>
-  <!-- Interface estática: os controles não possuem ações ou integrações. -->
   <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z"/></symbol>
@@ -281,11 +282,17 @@
         <div class="topbar-meta">
         <img class="mobile-brand-logo" src="assets/unibf-logo.svg" alt="UniBF Centro Universitário" width="215" height="54">
           <span class="internal-badge"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg>RH UNIBF</span>
-          <button class="icon-button" type="button" aria-label="Mais opções"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+          <div class="options">
+            <button class="icon-button options-toggle" type="button" aria-label="Mais opções" aria-expanded="false" aria-controls="chat-options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            <div class="options-panel" id="chat-options" hidden>
+              <button type="button" data-action="new-chat">Nova conversa</button>
+              <button type="button" data-action="human-help">Falar com o RH</button>
+            </div>
+          </div>
         </div>
       </header>
 
-      <main class="main" aria-labelledby="welcome-title">
+      <main class="main" aria-label="Assistente de Recursos Humanos">
         <div class="welcome">
           <section class="intro" aria-labelledby="welcome-title">
             <div class="hero-avatar" aria-hidden="true">
@@ -327,16 +334,24 @@
           </section>
         </div>
 
-        <!-- Área visual de composição. Conexão e envio serão implementados posteriormente. -->
+        <section class="conversation" aria-label="Conversa com a Lucia" hidden>
+          <div class="messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+          <p class="reply-status" role="status" hidden>Lucia está respondendo…</p>
+        </section>
+
         <section class="conversation-entry" aria-label="Escrever para a Lucia">
-          <div class="composer">
+          <form class="composer">
             <label class="sr-only" for="mensagem">Sua dúvida para a Lucia</label>
             <textarea class="message-input" id="mensagem" name="mensagem" rows="2" placeholder="Escreva sua dúvida para a Lucia..." aria-describedby="privacy-note"></textarea>
             <div class="composer-bottom">
               <p class="composer-hint"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Uma conversa pode facilitar o seu dia.</p>
-              <button class="send-button" type="button" aria-label="Enviar mensagem para a Lucia">Enviar</button>
+              <button class="send-button" type="submit" aria-label="Enviar mensagem para a Lucia" disabled>Enviar</button>
             </div>
-          </div>
+            <div class="request-error" role="alert" hidden>
+              <p class="error-message"></p>
+              <button class="retry-button" type="button">Tentar novamente</button>
+            </div>
+          </form>
           <p class="privacy-note" id="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Você está conversando com uma assistente virtual. Evite compartilhar dados pessoais sensíveis.</p>
         </section>
       </main>
