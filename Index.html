@@ -6,6 +6,19 @@
   <meta name="theme-color" content="#001522">
   <meta name="description" content="Lucia, sua assistente virtual de Recursos Humanos da UNIBF. Um espaço para tirar dúvidas e facilitar o seu dia a dia.">
   <title>Lucia · RH UNIBF</title>
+  <script>
+    (() => {
+      try {
+        const savedTheme = localStorage.getItem('lucia-rh-theme');
+        const theme = savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+      } catch {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -23,6 +36,46 @@
       --surface: #001b2d;
       --surface-raised: #03263e;
     }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --ink: #163044;
+      --muted: #5d7282;
+      --blue: #1768b4;
+      --blue-hover: #125993;
+      --blue-soft: #e7f1f8;
+      --accent: #1768b4;
+      --border: #d4e1ea;
+      --sidebar: #f4f8fb;
+      --background: #edf4f8;
+      --surface: #ffffff;
+      --surface-raised: #f5f9fc;
+    }
+    :root[data-theme="light"] .topic-chip { color: #526b7a; }
+    :root[data-theme="light"] .sidebar {
+      --ink: #e5eef5;
+      --muted: #9bb5c9;
+      --accent: #77c8ff;
+      --border: #12374d;
+      --blue-soft: #062c49;
+      --surface: #001b2d;
+      --surface-raised: #03263e;
+      background: #002139;
+      border-right-color: #12374d;
+    }
+    :root[data-theme="light"] .topbar {
+      --ink: #e5eef5;
+      --muted: #9bb5c9;
+      --accent: #77c8ff;
+      --border: #12374d;
+      --blue-soft: #062c49;
+      --surface: #001b2d;
+      --surface-raised: #03263e;
+      background: #001b2d;
+      border-bottom-color: #12374d;
+    }
+    :root[data-theme="light"] .main {
+      background: radial-gradient(ellipse 45% 38% at 55% 15%, #dcebf4 0%, transparent 100%);
+    }
 
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; background: var(--background); color: var(--ink); }
@@ -37,7 +90,7 @@
     .skip-link { position: fixed; top: -60px; left: 16px; z-index: 10; padding: 12px 18px; border-radius: 10px; background: var(--blue); color: white; }
     .skip-link:focus { top: 12px; }
 
-    .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; min-height: 100svh; }
+    .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; min-height: 100svh; width: 100%; overflow-x: hidden; }
     .sidebar { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; height: 100svh; padding: 35px 20px 20px; background: var(--sidebar); border-right: 1px solid var(--border); overflow-y: auto; }
     .brand { padding: 0 15px 31px; }
     .brand-logo { display: block; width: 180px; max-width: 100%; height: auto; }
@@ -81,6 +134,13 @@
     .internal-badge .icon { width: 13px; height: 13px; }
     .icon-button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); transition: background .18s; }
     .icon-button:hover { background: var(--sidebar); }
+    .theme-toggle { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--muted); transition: background .18s, color .18s, border-color .18s; }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    .theme-toggle .icon { width: 18px; height: 18px; }
+    .theme-toggle .moon-icon { display: none; }
+    :root[data-theme="light"] .theme-toggle .sun-icon { display: none; }
+    :root[data-theme="light"] .theme-toggle .moon-icon { display: block; }
+    .mobile-menu-toggle, .sidebar-backdrop { display: none; }
     .main { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; background: radial-gradient(ellipse 45% 38% at 55% 15%, #06263d 0%, transparent 100%); }
     .welcome { display: flex; flex: 1 0 auto; flex-direction: column; justify-content: center; width: 100%; max-width: 824px; margin: 0 auto; padding: 36px 32px 30px; }
     .intro { text-align: center; }
@@ -140,23 +200,60 @@
       .topic-card { gap: 12px; padding: 19px 15px; }
     }
     @media (max-width: 780px) {
-      .app { grid-template-columns: minmax(0, 1fr); }
-      .sidebar { display: none; }
+      .app { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+      .mobile-menu-toggle { display: grid; flex-shrink: 0; }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 31;
+        display: flex;
+        width: min(300px, 86vw);
+        height: 100vh;
+        height: 100dvh;
+        padding-top: max(27px, env(safe-area-inset-top));
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+        box-shadow: 12px 0 36px #00000040;
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform .22s ease, visibility .22s;
+      }
+      .app.has-open-sidebar .sidebar { transform: translateX(0); visibility: visible; }
+      .sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: block;
+        border: 0;
+        background: #00000080;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .22s ease, visibility .22s;
+      }
+      .app.has-open-sidebar .sidebar-backdrop { opacity: 1; visibility: visible; }
       .mobile-brand-logo { display: block; }
       .internal-badge { display: none; }
       .topbar { min-height: 77px; padding: 16px 24px; }
+      .topbar-meta { min-width: 0; }
       .welcome { max-width: 724px; padding-top: 35px; padding-bottom: 30px; }
       .conversation-entry { max-width: 788px; }
       .hero-avatar { width: 65px; height: 65px; margin-bottom: 21px; border-radius: 22px 22px 22px 8px; }
       .hero-avatar .icon { width: 35px; height: 35px; }
       h1 { font-size: 2.125rem; }
+      .message-input { font-size: 16px; }
     }
     @media (max-width: 480px) {
-      .topbar { padding: 14px 18px; }
-      .topbar-meta { gap: 6px; }
-      .assistant-role { font-size: .75rem; }
+      .topbar { min-height: 68px; padding: 12px 14px; gap: 8px; }
+      .assistant-identity { gap: 8px; min-width: 0; }
+      .avatar { width: 38px; height: 38px; border-radius: 12px 12px 12px 5px; }
+      .avatar .icon { width: 22px; height: 22px; }
+      .assistant-name { font-size: .9375rem; }
+      .assistant-role { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .topbar-meta { gap: 5px; }
+      .mobile-brand-logo { width: 64px; }
       .internal-badge { padding: 6px 8px; font-size: .75rem; }
-      .icon-button { display: none; }
+      .theme-toggle, .icon-button { width: 32px; height: 32px; }
       .welcome { padding: 30px 20px 25px; }
       h1 { font-size: 1.875rem; letter-spacing: -.9px; }
       .intro-copy { font-size: 1rem; }
@@ -178,6 +275,26 @@
       .send-button { padding: 9px 16px; }
       .privacy-note { align-items: flex-start; padding: 0 13px; font-size: .75rem; }
       .privacy-note .icon { margin-top: 1px; }
+    }
+    @media (max-width: 360px) {
+      .topbar { padding-right: 10px; padding-left: 10px; }
+      .avatar { width: 34px; height: 34px; }
+      .assistant-role { display: none; }
+      .mobile-brand-logo { width: 54px; }
+      .theme-toggle, .icon-button { width: 30px; height: 30px; }
+      .topic-grid { grid-template-columns: minmax(0, 1fr); }
+      .topic-card { min-height: 116px; flex-direction: row; align-items: flex-start; }
+      .topic-description { max-width: none; }
+      .composer-hint { max-width: 145px; }
+      .send-button { flex-shrink: 0; padding-right: 12px; padding-left: 12px; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) and (max-width: 780px) {
+      .topbar { min-height: 58px; padding-top: 8px; padding-bottom: 8px; }
+      .welcome { justify-content: flex-start; padding-top: 22px; }
+      .hero-avatar { width: 52px; height: 52px; margin-bottom: 14px; }
+      .hero-avatar .icon { width: 28px; height: 28px; }
+      .topics { margin-top: 20px; }
+      .conversation-entry { padding-top: 4px; padding-bottom: 10px; }
     }
     @media (max-height: 900px) and (min-width: 781px) {
       .sidebar { padding-top: 27px; }
@@ -215,6 +332,8 @@
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.8 7.8 0 0 1-8 7.5 9.2 9.2 0 0 1-3.7-.8L4 20l1.2-4.4A7.2 7.2 0 0 1 4 11.5 7.8 7.8 0 0 1 12 4a7.8 7.8 0 0 1 8 7.5Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
       <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.6a5.1 5.1 0 0 0-7.2 0L12 7.2l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-8.2a5.1 5.1 0 0 0 0-7.2Z"/></symbol>
       <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14v10H6a3 3 0 0 1-3-3V7m17 6h-4v4h4"/><path d="M7 7h10m.5 8h.1"/></symbol>
       <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
@@ -230,7 +349,8 @@
   <a class="skip-link" href="#mensagem">Ir para a mensagem</a>
 
   <div class="app">
-    <aside class="sidebar" aria-label="Menu do assistente de RH">
+    <button class="sidebar-backdrop" type="button" aria-label="Fechar menu"></button>
+    <aside class="sidebar" id="mobile-sidebar" aria-label="Menu do assistente de RH">
       <div class="brand" aria-label="UNIBF, espaço do colaborador">
         <img class="brand-logo" src="assets/unibf-logo.svg" alt="UniBF Centro Universitário" width="215" height="54">
         <span class="brand-caption">Espaço do colaborador</span>
@@ -276,12 +396,19 @@
     <div class="workspace">
       <header class="topbar">
         <div class="assistant-identity">
+          <button class="icon-button mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-sidebar">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+          </button>
           <span class="avatar"><svg class="icon" aria-hidden="true"><use href="#i-lucia"/></svg></span>
           <div><span class="assistant-name">Lucia</span><span class="assistant-role">Sua assistente de Recursos Humanos</span></div>
         </div>
         <div class="topbar-meta">
         <img class="mobile-brand-logo" src="assets/unibf-logo.svg" alt="UniBF Centro Universitário" width="215" height="54">
           <span class="internal-badge"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg>RH UNIBF</span>
+          <button class="theme-toggle" type="button" aria-label="Ativar tema claro" title="Alterar tema">
+            <svg class="icon sun-icon" aria-hidden="true"><use href="#i-sun"/></svg>
+            <svg class="icon moon-icon" aria-hidden="true"><use href="#i-moon"/></svg>
+          </button>
           <div class="options">
             <button class="icon-button options-toggle" type="button" aria-label="Mais opções" aria-expanded="false" aria-controls="chat-options"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
             <div class="options-panel" id="chat-options" hidden>

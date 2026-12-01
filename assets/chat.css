@@ -31,4 +31,12 @@ button:disabled { cursor: not-allowed; opacity: .55; transform: none; }
   .conversation { padding: 20px 16px; }
   .message { max-width: 96%; padding: 13px 15px; }
   .mobile-brand-logo { width: 75px; }
+  .conversation-entry {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .options-panel {
+    position: fixed;
+    top: 58px;
+    right: 12px;
+  }
 }

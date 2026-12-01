@@ -16,9 +16,38 @@
   const retryButton = document.querySelector('.retry-button');
   const optionsToggle = document.querySelector('.options-toggle');
   const optionsPanel = document.querySelector('.options-panel');
+  const app = document.querySelector('.app');
+  const sidebar = document.querySelector('.sidebar');
+  const sidebarToggle = document.querySelector('.mobile-menu-toggle');
+  const sidebarBackdrop = document.querySelector('.sidebar-backdrop');
+  const mobileViewport = window.matchMedia('(max-width: 780px)');
+  const themeToggle = document.querySelector('.theme-toggle');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
   const topicButtons = [...document.querySelectorAll('.topic-card, .topic-chip, .nav-item:not(.is-current), .help-button, [data-action="human-help"]')];
   let activeRequest = null;
   const userId = getUserId();
+
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const isDark = theme === 'dark';
+    themeToggle.setAttribute('aria-label', isDark ? 'Ativar tema claro' : 'Ativar tema escuro');
+    themeToggle.setAttribute('title', isDark ? 'Ativar tema claro' : 'Ativar tema escuro');
+    themeMeta.setAttribute('content', isDark ? '#001522' : '#edf4f8');
+  }
+
+  function setSidebarOpen(open, restoreFocus = true) {
+    const shouldOpen = open && mobileViewport.matches;
+    app.classList.toggle('has-open-sidebar', shouldOpen);
+    sidebarToggle.setAttribute('aria-expanded', String(shouldOpen));
+    sidebarToggle.setAttribute('aria-label', shouldOpen ? 'Fechar menu' : 'Abrir menu');
+    sidebar.setAttribute('aria-hidden', String(mobileViewport.matches && !shouldOpen));
+    sidebar.inert = mobileViewport.matches && !shouldOpen;
+    if (shouldOpen) {
+      sidebar.querySelector('button').focus();
+    } else if (restoreFocus && document.activeElement !== sidebarToggle) {
+      sidebarToggle.focus();
+    }
+  }
 
   function getUserId() {
     // Identificador anônimo desta aba; não representa uma identidade autenticada.
@@ -216,6 +245,20 @@
   document.querySelectorAll('.help-button, [data-action="human-help"]').forEach(button => {
     button.addEventListener('click', askHumanHelp);
   });
+  sidebarToggle.addEventListener('click', () => {
+    setSidebarOpen(sidebarToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
+  sidebar.addEventListener('click', event => {
+    if (mobileViewport.matches && event.target.closest('button')) {
+      setSidebarOpen(false);
+    }
+  });
+  mobileViewport.addEventListener('change', () => {
+    const focusWasInSidebar = sidebar.contains(document.activeElement);
+    setSidebarOpen(false, false);
+    if (mobileViewport.matches && focusWasInSidebar) sidebarToggle.focus();
+  });
   optionsToggle.addEventListener('click', () => {
     const opening = optionsPanel.hidden;
     optionsPanel.hidden = !opening;
@@ -226,11 +269,26 @@
     if (!event.target.closest('.options')) closeOptions();
   });
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && app.classList.contains('has-open-sidebar')) {
+      setSidebarOpen(false);
+      return;
+    }
     if (event.key === 'Escape' && !optionsPanel.hidden) {
       closeOptions();
       optionsToggle.focus();
     }
   });
+  themeToggle.addEventListener('click', () => {
+    const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(nextTheme);
+    try {
+      localStorage.setItem('lucia-rh-theme', nextTheme);
+    } catch {
+      // O tema continua funcionando quando o navegador bloqueia o armazenamento.
+    }
+  });
 
+  setSidebarOpen(false, false);
+  applyTheme(document.documentElement.dataset.theme || 'dark');
   updateSendButton();
 })();
