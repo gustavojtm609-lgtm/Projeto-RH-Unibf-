@@ -8,6 +8,8 @@
 .message--assistant { align-self: flex-start; }
 .message-author { display: block; margin-bottom: 8px; color: var(--accent); font-size: .8125rem; font-weight: 600; }
 .message-text { margin: 0; white-space: pre-wrap; line-height: 1.7; }
+.message-download { display: inline-flex; align-items: center; min-height: 38px; margin-top: 12px; padding: 8px 14px; border: 1px solid var(--blue); border-radius: 8px; background: var(--blue); color: #fff; font-size: .875rem; font-weight: 600; text-decoration: none; transition: background .18s, border-color .18s; }
+.message-download:hover { border-color: var(--blue-hover); background: var(--blue-hover); }
 .reply-status { margin: 20px 0 0; color: var(--muted); font-size: .875rem; }
 .conversation-entry { position: sticky; bottom: 0; margin-top: auto; background: var(--background); }
 .request-error { margin-top: 14px; padding: 12px; border: 1px solid #9f6262; border-radius: 8px; color: #ffd6d6; }

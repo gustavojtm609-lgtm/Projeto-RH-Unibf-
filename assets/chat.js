@@ -92,14 +92,47 @@
     const author = document.createElement('span');
     author.className = 'message-author';
     author.textContent = role === 'user' ? 'Você' : 'Lucia';
-    const content = document.createElement('p');
-    content.className = 'message-text';
-    content.textContent = text;
-    message.append(author, content);
+    const pdfLinks = role === 'assistant' ? getPdfLinks(text) : [];
+    const displayText = pdfLinks.reduce((reply, link) => reply.replace(link.match, ''), text).trim();
+    message.append(author);
+    if (displayText) {
+      const content = document.createElement('p');
+      content.className = 'message-text';
+      content.textContent = displayText;
+      message.append(content);
+    }
+    pdfLinks.forEach((link, index) => {
+      const download = document.createElement('a');
+      download.className = 'message-download';
+      download.href = link.url;
+      download.download = '';
+      download.target = '_blank';
+      download.rel = 'noopener noreferrer';
+      download.textContent = pdfLinks.length > 1 ? `Baixar PDF ${index + 1}` : 'Baixar PDF';
+      message.append(download);
+    });
     messages.append(message);
     showConversation();
     scrollToLatest();
     return message;
+  }
+
+  function getPdfLinks(text) {
+    const mentionsPdf = /\bpdf\b/i.test(text);
+    return [...text.matchAll(/https?:\/\/[^\s<>"']+/gi)].flatMap(match => {
+      const candidate = match[0].replace(/[),.;!?]+$/g, '');
+      let url;
+      try {
+        url = new URL(candidate);
+      } catch {
+        return [];
+      }
+      if (url.protocol !== 'https:') return [];
+      const isPdfLink = /\.pdf$/i.test(url.pathname)
+        || /(?:^|\/)(?:baixar-contrato|download(?:-pdf)?)(?:\/|$)/i.test(url.pathname)
+        || mentionsPdf;
+      return isPdfLink ? [{ match: match[0], url: url.href }] : [];
+    });
   }
 
   async function readReply(response) {

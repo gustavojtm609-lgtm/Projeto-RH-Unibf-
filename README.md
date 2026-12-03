@@ -17,3 +17,9 @@ O `user_id` é um identificador anônimo gerado por aba e mantido em `sessionSto
 O cliente aguarda até 90 segundos por resposta e preserva a pergunta em caso de erro de rede, HTTP, tempo esgotado ou resposta inválida. O webhook deve continuar permitindo CORS para a origem onde a interface for hospedada.
 
 Para investigar uma falha intermitente, abra **F12 → Console** e **Rede/Network** no navegador. O console registra `[Lucia] Falha ao consultar o serviço de RH.` com o status HTTP (quando disponível), tempo decorrido e erro original, sem registrar a pergunta nem o `user_id`. Uma falha de `fetch` sem status não permite distinguir, por si só, erro de rede e bloqueio de CORS; confira também a mensagem gerada pelo navegador e a requisição `pergunta-ia` em Network. Erros 5xx indicam falha no serviço ou gateway e precisam ser investigados no servidor do webhook.
+
+## Documentos PDF
+
+Quando a resposta da Lucia inclui um link HTTPS para um PDF, a interface exibe um botão **Baixar PDF**.
+
+Links de PDF terminados em `.pdf` e a rota `baixar-contrato` são reconhecidos diretamente. A interface também reconhece outras URLs HTTPS quando a resposta menciona PDF. O endpoint do arquivo deve responder com `Content-Disposition: attachment` para instruir o navegador a baixar o documento.
